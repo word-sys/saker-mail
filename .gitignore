@@ -1,1 +1,14 @@
+# Local planning blueprints (never pushed to GitHub)
 IDEA.md
+PLAN.md
+
+# Strictly IDE-agnostic repository
+.idea/
+.vscode/
+*.code-workspace
+*.iml
+local.properties
+
+# Local release signing secrets
+*.jks
+*.keystore
