@@ -10,6 +10,7 @@ android {
     defaultConfig {
         applicationId = "io.github.word_sys.saker"
         testApplicationId = "io.github.word_sys.saker.tests"
+        minSdk = 23
 
         versionCode = 1
         versionName = "26.1-saker.1"
@@ -48,6 +49,39 @@ dependencies {
 
     // Plain AndroidX & DI (zero Compose, zero Material 3, zero GMS)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.webkit)
     implementation(libs.androidx.work.runtime)
     implementation(libs.koin.android)
+}
+
+configurations.matching {
+    it.name in setOf(
+        "debugRuntimeClasspath",
+        "releaseRuntimeClasspath",
+        "debugCompileClasspath",
+        "releaseCompileClasspath",
+    )
+}.configureEach {
+    resolutionStrategy.activateDependencyLocking()
+}
+
+configurations.configureEach {
+    exclude(group = "androidx.camera")
+    exclude(group = "androidx.navigation")
+    resolutionStrategy.eachDependency {
+        when (requested.group) {
+            "androidx.webkit" -> useVersion("1.15.0")
+            "androidx.lifecycle" -> useVersion("2.10.0")
+            "androidx.work" -> useVersion("2.11.2")
+            "androidx.activity" -> if (requested.name in setOf("activity", "activity-ktx")) {
+                useVersion("1.13.0")
+            }
+            "androidx.core" -> if (requested.name in setOf("core", "core-ktx")) {
+                useVersion("1.18.0")
+            }
+            "androidx.datastore" -> useVersion("1.2.1")
+            "androidx.coordinatorlayout" -> useVersion("1.3.0")
+            "com.squareup.okhttp3" -> useVersion("4.12.1")
+        }
+    }
 }

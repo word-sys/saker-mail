@@ -18,26 +18,33 @@ androidMaterial = "1.14.0"
 # Also, make sure AGP version is compatible with both AS and IntelliJ IDEA.
 androidGradlePlugin = "9.2.1"
 androidTools = "32.2.1"
+# Saker API 23 pin — see UPSTREAM_PINS.md
 androidxActivity = "1.13.0"
 androidxAnnotation = "1.10.0"
 androidxAppCompat = "1.7.1"
 androidxAutofill = "1.3.0"
 androidxBenchmark = "1.5.0"
 androidxBiometric = "1.1.0"
+# Excluded from :app-saker — no QR scanner (see UPSTREAM_PINS.md)
 androidxCamera = "1.6.1"
 # https://developer.android.com/jetpack/compose/bom/bom-mapping
 androidxComposeBom = "2026.05.01"
 androidxConstraintLayout = "2.2.1"
+# Saker API 23 pin — see UPSTREAM_PINS.md (< 1.4.0-rc01)
 androidxCoordinatorLayout = "1.3.0"
+# Saker API 23 pin — see UPSTREAM_PINS.md (< 1.20.0)
 androidxCore = "1.18.0"
 androidxCoreSplashscreen = "1.2.0"
+# Saker API 23 pin — see UPSTREAM_PINS.md
 androidxDatastore = "1.2.1"
 androidxFragment = "1.8.9"
 androidxGlance = "1.1.1"
 androidxGlanceMaterial3 = "1.1.1"
 androidxGraphicsPath = "1.1.0"
+# Saker API 23 pin — see UPSTREAM_PINS.md
 androidxLifecycle = "2.10.0"
 androidxLocalBroadcastManager = "1.1.0"
+# Omitted from :app-saker — plain Activity/Fragment nav (see UPSTREAM_PINS.md)
 androidxNavigation = "2.9.8"
 androidxNavigationEvent = "1.0.1"
 androidxRecyclerView = "1.4.0"
@@ -54,8 +61,10 @@ androidxTestExt = "1.3.0"
 androidxTestRules = "1.7.0"
 androidxTestRunner = "1.7.0"
 androidxTestUiAutomator = "2.4.0"
+# Saker API 23 pin — see UPSTREAM_PINS.md (1.16.0 bumped to minSdk 24)
 androidxWebkit = "1.15.0"
 androidxWindow = "1.5.1"
+# Saker API 23 pin — see UPSTREAM_PINS.md
 androidxWork = "2.11.2"
 apacheHttpclient5 = "5.6.5"
 appAuth = "0.11.1"
@@ -118,7 +127,8 @@ mockitoKotlin = "6.4.0"
 moshi = "1.15.2"
 mozillaAndroidComponents = "145.0.1"
 jsonSchemaValidator = "3.0.8"
-okhttp = "5.5.1"
+# Saker API 23 pin — see UPSTREAM_PINS.md (avoid 5.5.x line)
+okhttp = "4.12.1"
 okio = "3.18.2"
 preferencesFix = "1.1.0"
 robolectric = "4.17"

@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# audit-minsdk23.sh — Verify minSdkVersion="23", zero tools:overrideLibrary,
-# and zero minSdk 24+ AARs in :app-saker.
+# audit-minsdk23.sh — Verify minSdkVersion="23", zero tools:overrideLibrary
+# across all source and merged manifests, and zero minSdk 24+ AARs in :app-saker.
 #
 # Usage:
 #   ./scripts/audit-minsdk23.sh [--scaffold] [--manifest <path>]
@@ -39,22 +39,40 @@ done
 
 FAIL=0
 
-# Check 1: Zero tools:overrideLibrary in :app-saker source manifests
-if [ -d "app-saker/src" ]; then
-    OVERRIDE_HITS=$(grep -rn "tools:overrideLibrary" app-saker/src/ 2>/dev/null || true)
-    if [ -n "$OVERRIDE_HITS" ]; then
-        echo "[FAIL] tools:overrideLibrary found in app-saker/src/:" >&2
-        echo "$OVERRIDE_HITS" >&2
-        FAIL=1
-    else
-        echo "[PASS] Zero tools:overrideLibrary in app-saker/src/"
+# Check 1: Zero tools:overrideLibrary across ALL source AndroidManifest.xml files (Zone A & Zone B)
+OVERRIDE_HITS=""
+for root_dir in app-saker core legacy mail backend feature library plugins ui-utils; do
+    [ -d "$root_dir" ] || continue
+    HITS=$(find "$root_dir" -path '*/build/*' -prune -o -name 'AndroidManifest.xml' -type f -exec grep -Hn 'tools:overrideLibrary' {} + 2>/dev/null || true)
+    if [ -n "$HITS" ]; then
+        OVERRIDE_HITS="${OVERRIDE_HITS}${HITS}\n"
     fi
+done
+if [ -n "$OVERRIDE_HITS" ]; then
+    echo "[FAIL] tools:overrideLibrary found in source manifest(s):" >&2
+    printf "%b" "$OVERRIDE_HITS" >&2
+    FAIL=1
 else
-    echo "[FAIL] app-saker/src directory not found" >&2
+    echo "[PASS] Zero tools:overrideLibrary across all Zone A & Zone B source manifests"
+fi
+
+# Check 2: Gradle floor config (sdkMin = 23 and app-saker minSdk = 23)
+PROJECT_CONFIG="build-plugin/plugin/src/main/kotlin/net/thunderbird/gradle/plugin/ProjectConfig.kt"
+if [ -f "$PROJECT_CONFIG" ] && grep -qE 'const val sdkMin = 23\b' "$PROJECT_CONFIG"; then
+    echo "[PASS] ProjectConfig.Android.sdkMin = 23"
+else
+    echo "[FAIL] Expected 'const val sdkMin = 23' in $PROJECT_CONFIG" >&2
     FAIL=1
 fi
 
-# Check 2: Merged AndroidManifest.xml (minSdkVersion="23" & zero tools:overrideLibrary)
+if [ -f "app-saker/build.gradle.kts" ] && grep -qE 'minSdk = 23\b' "app-saker/build.gradle.kts"; then
+    echo "[PASS] app-saker/build.gradle.kts minSdk = 23"
+else
+    echo "[FAIL] Expected 'minSdk = 23' in app-saker/build.gradle.kts" >&2
+    FAIL=1
+fi
+
+# Check 3: Merged AndroidManifest.xml (minSdkVersion="23" & zero tools:overrideLibrary)
 MERGED_MANIFEST=""
 if [ -n "$MANIFEST_ARG" ]; then
     MERGED_MANIFEST="$MANIFEST_ARG"
@@ -86,7 +104,7 @@ else
     fi
 fi
 
-# Check 3: Detect minSdk 24+ AAR entries in manifest merger reports / outputs
+# Check 4: Detect minSdk 24+ AAR entries in manifest merger reports / outputs
 REPORT_FILES=""
 if [ -d "app-saker/build/outputs/logs" ]; then
     REPORT_FILES=$(find app-saker/build/outputs/logs -name "manifest-merger-*-report.txt" -type f 2>/dev/null || true)

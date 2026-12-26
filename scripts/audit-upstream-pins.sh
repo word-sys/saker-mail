@@ -121,17 +121,25 @@ check_pin "androidxCore"              "1.20.0" "lt" 0
 check_pin "androidxCoordinatorLayout" "1.4.0"  "lt" 1
 check_pin "okhttp"                    "5.0.0"  "lt" 0
 
-# Lockfile guard (checked when present)
-for lf in gradle.lockfile app-saker/gradle.lockfile; do
-    if [ -f "$lf" ]; then
-        DRIFT=$(grep -E 'com\.squareup\.okhttp3:okhttp:5\.|androidx\.webkit:webkit:1\.1[6-9]' "$lf" 2>/dev/null || true)
-        if [ -n "$DRIFT" ]; then
-            report_drift "Lockfile drift in $lf: $DRIFT"
-        else
-            echo "[PASS] Lockfile clean: $lf"
-        fi
+# Lockfile guard (strictly required once app-saker/gradle.lockfile is created in Step 022)
+LOCKFILE="app-saker/gradle.lockfile"
+if [ -f "$LOCKFILE" ]; then
+    DRIFT=$(grep -E 'com\.squareup\.okhttp3:okhttp:5\.|androidx\.webkit:webkit:1\.(1[6-9]|[2-9][0-9])|androidx\.core:core(-ktx)?:1\.[2-9][0-9]|androidx\.lifecycle:[^:]+:2\.(1[1-9]|[2-9][0-9])|androidx\.work:[^:]+:2\.(1[2-9]|[2-9][0-9])|androidx\.camera:|androidx\.navigation:' "$LOCKFILE" 2>/dev/null || true)
+    if [ -n "$DRIFT" ]; then
+        report_drift "Lockfile drift / forbidden artifact in $LOCKFILE: $DRIFT"
+    else
+        echo "[PASS] Zero forbidden/over-ceiling entries in $LOCKFILE"
     fi
-done
+    for req in 'com.squareup.okhttp3:okhttp:4.12.1' 'androidx.webkit:webkit:1.15.0'; do
+        if grep -qF "$req" "$LOCKFILE"; then
+            echo "[PASS] Lockfile confirms $req"
+        else
+            report_drift "Lockfile missing expected pin: $req"
+        fi
+    done
+else
+    report_drift "Missing required lockfile: $LOCKFILE"
+fi
 
 if [ "$FAIL" -ne 0 ]; then
     echo "[FAIL] audit-upstream-pins.sh failed" >&2
