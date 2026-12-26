@@ -45,7 +45,7 @@ androidxGraphicsPath = "1.1.0"
 androidxLifecycle = "2.10.0"
 androidxLocalBroadcastManager = "1.1.0"
 # Omitted from :app-saker — plain Activity/Fragment nav (see UPSTREAM_PINS.md)
-androidxNavigation = "2.9.8"
+androidxNavigation = "2.10.2"
 androidxNavigationEvent = "1.0.1"
 androidxRecyclerView = "1.4.0"
 androidxPreference = "1.2.1"
