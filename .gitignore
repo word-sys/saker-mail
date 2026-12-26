@@ -52,11 +52,6 @@ out/
 *iml
 .idea/*
 
-# IDEA/Android Studio includes
-!.idea/icon.png
-!.idea/codeStyles/
-!.idea/fileTemplates/
-
 # Android Studio captures folder
 captures/
 

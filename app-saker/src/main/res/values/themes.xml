@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Minimal AppCompat startup theme; full Ultra-Sharp 0dp Light/Dark/AMOLED themes land in Phase 3. -->
+    <style name="Theme.Saker.Startup" parent="Theme.AppCompat.Light.NoActionBar" />
+</resources>

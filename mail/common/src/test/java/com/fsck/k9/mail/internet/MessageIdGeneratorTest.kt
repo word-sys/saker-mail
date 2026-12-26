@@ -41,6 +41,6 @@ class MessageIdGeneratorTest {
 
         val result = messageIdGenerator.generateMessageId(message)
 
-        assertThat(result).isEqualTo("<00000000-0000-4000-0000-000000000000@fallback.k9mail.app>")
+        assertThat(result).isEqualTo("<00000000-0000-4000-0000-000000000000@fallback.saker.invalid>")
     }
 }

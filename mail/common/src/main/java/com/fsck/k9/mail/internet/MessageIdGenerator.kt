@@ -7,7 +7,7 @@ import java.util.UUID
 class MessageIdGenerator(private val uuidGenerator: UuidGenerator) {
     fun generateMessageId(message: Message): String {
         val uuid = uuidGenerator.randomUuid()
-        val hostname = message.from.firstHostname ?: message.replyTo.firstHostname ?: "fallback.k9mail.app"
+        val hostname = message.from.firstHostname ?: message.replyTo.firstHostname ?: "fallback.saker.invalid"
 
         return "<$uuid@$hostname>"
     }
